@@ -36,6 +36,7 @@ export class PropertiesProcessor {
 	}
 
 	start(): void {
+		// Minimal test mocks (e.g. test/issue-50-color-inversion-theme-change.test.ts) omit workspace.on and metadataCache.on
 		const workspace = this.plugin.app.workspace;
 		if (workspace && typeof workspace.on === "function") {
 			this.plugin.registerEvent(

@@ -110,16 +110,16 @@ function createSinglePropertyDOM(key: string, text: string): HTMLElement {
 
 describe("parsePropertyLink", () => {
 	test("parses Markdown link strings inside YAML lists", () => {
-		expect(parsePropertyLink("[Twitter](https://twitter.com)")).toEqual({
-			label: "Twitter",
-			href: "https://twitter.com",
+		expect(parsePropertyLink("[Obsidian](https://obsidian.md)")).toEqual({
+			label: "Obsidian",
+			href: "https://obsidian.md",
 		});
 	});
 
 	test("parses bare http/https URLs", () => {
-		expect(parsePropertyLink("https://pixiv.net")).toEqual({
-			label: "https://pixiv.net",
-			href: "https://pixiv.net",
+		expect(parsePropertyLink("https://github.com")).toEqual({
+			label: "https://github.com",
+			href: "https://github.com",
 		});
 	});
 
@@ -135,12 +135,12 @@ describe("PropertiesProcessor", () => {
 		const { plugin, file, addFavicon } = createMockPlugin({
 			frontmatter: {
 				links: [
-					"[Twitter](https://twitter.com)",
-					"[Pixiv](https://pixiv.net)",
+					"[Obsidian](https://obsidian.md)",
+					"[GitHub](https://github.com)",
 				],
 			},
 		});
-		const container = createListPropertyDOM("links", ["Twitter", "Pixiv"]);
+		const container = createListPropertyDOM("links", ["Obsidian", "GitHub"]);
 
 		const processor = new PropertiesProcessor(plugin);
 		await processor.processContainer(container, file);
@@ -149,22 +149,22 @@ describe("PropertiesProcessor", () => {
 		const icons = container.querySelectorAll("img.link-favicon");
 		expect(icons).toHaveLength(2);
 		expect((icons[0] as HTMLImageElement).dataset.target).toBe(
-			"https://twitter.com/",
+			"https://obsidian.md/",
 		);
 		expect((icons[1] as HTMLImageElement).dataset.target).toBe(
-			"https://pixiv.net/",
+			"https://github.com/",
 		);
 	});
 
 	test("adds a favicon to a single-value bare URL property", async () => {
 		const { plugin, file, addFavicon } = createMockPlugin({
 			frontmatter: {
-				homepage: "https://baraag.net",
+				homepage: "https://reddit.com",
 			},
 		});
 		const container = createSinglePropertyDOM(
 			"homepage",
-			"https://baraag.net",
+			"https://reddit.com",
 		);
 
 		const processor = new PropertiesProcessor(plugin);
@@ -177,10 +177,10 @@ describe("PropertiesProcessor", () => {
 	test("skips links marked with |nofavicon and notes containing no-favicon", async () => {
 		const { plugin, file, addFavicon } = createMockPlugin({
 			frontmatter: {
-				links: ["[X|nofavicon](https://x.com)"],
+				links: ["[Google|nofavicon](https://google.com)"],
 			},
 		});
-		const container = createListPropertyDOM("links", ["X|nofavicon"]);
+		const container = createListPropertyDOM("links", ["Google|nofavicon"]);
 
 		const processor = new PropertiesProcessor(plugin);
 		await processor.processContainer(container, file);
@@ -189,10 +189,10 @@ describe("PropertiesProcessor", () => {
 		const skippedNote = createMockPlugin({
 			filePath: "Templates/no-favicon-template.md",
 			frontmatter: {
-				links: ["[Pixiv](https://pixiv.net)"],
+				links: ["[GitHub](https://github.com)"],
 			},
 		});
-		const skippedContainer = createListPropertyDOM("links", ["Pixiv"]);
+		const skippedContainer = createListPropertyDOM("links", ["GitHub"]);
 		await new PropertiesProcessor(skippedNote.plugin).processContainer(
 			skippedContainer,
 			skippedNote.file,
@@ -203,10 +203,10 @@ describe("PropertiesProcessor", () => {
 	test("does not add duplicate favicons on repeated runs or pre-existing icons", async () => {
 		const { plugin, file, addFavicon } = createMockPlugin({
 			frontmatter: {
-				links: ["[X](https://x.com)"],
+				links: ["[Google](https://google.com)"],
 			},
 		});
-		const container = createListPropertyDOM("links", ["X"]);
+		const container = createListPropertyDOM("links", ["Google"]);
 
 		const processor = new PropertiesProcessor(plugin);
 		await processor.processContainer(container, file);

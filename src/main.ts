@@ -8,7 +8,7 @@ import {IconElement} from "./types";
 import {IconAdder} from "./IconAdder";
 import {asyncDecoBuilderExt} from "./decoration/icon/IconDecorations";
 import {Prec} from "@codemirror/state";
-import { PropertiesProcessor } from "./PropertiesProcessor";
+import {PropertiesProcessor} from "./PropertiesProcessor";
 
 export default class FaviconPlugin extends Plugin {
 	settings!: FaviconPluginSettings;
@@ -29,28 +29,18 @@ export default class FaviconPlugin extends Plugin {
 		const result = iconApi.getIcon(icon);
 		if (result) return result;
 		throw new Error("No icon found");
+
 	}
 
-	async getCustomDomainIcon(
-		domain: string,
-	): Promise<IconElement | undefined> {
-		const icons = this.settings.overwritten.filter((value) =>
-			domain.match(value.domain),
-		);
-		return this.getOverwrittenFavicon(icons)
-			.then((res) => res)
-			.catch(() => undefined);
+	async getCustomDomainIcon(domain: string): Promise<IconElement | undefined> {
+		const icons = this.settings.overwritten.filter(value => domain.match(value.domain));
+		return this.getOverwrittenFavicon(icons).then(res => res).catch(() => undefined);
 	}
 
-	async getCustomSchemeIcon(
-		scheme: string,
-	): Promise<IconElement | undefined> {
-		const icons = this.settings.protocol.filter((value) =>
-			scheme.substring(0, scheme.length - 1).match(value.domain),
-		);
-		return this.getOverwrittenFavicon(icons)
-			.then((res) => res)
-			.catch(() => undefined);
+	async getCustomSchemeIcon(scheme: string): Promise<IconElement | undefined> {
+		const icons = this.settings.protocol.filter(value => scheme.substring(0, scheme.length - 1).match(value.domain));
+		return this.getOverwrittenFavicon(icons).then(res => res).catch(() => undefined);
+
 	}
 
 	private matchesIgnored(hostname: string, value: string): boolean {
@@ -63,6 +53,7 @@ export default class FaviconPlugin extends Plugin {
 	}
 
 	async getIcon(link: string, provider: IconProvider): Promise<IconElement> {
+
 		let url: URL;
 		try {
 			url = new URL(link);
@@ -81,16 +72,10 @@ export default class FaviconPlugin extends Plugin {
 			return customSchemeIcon;
 		}
 
+
 		//filtering out any empty values(otherwise no icons would show up ever)
-		const ignoredDomains = this.settings.ignored
-			.split("\n")
-			.map((value) => value.trim())
-			.filter((value) => value.length > 0);
-		if (
-			ignoredDomains.some((value) =>
-				this.matchesIgnored(url.hostname, value),
-			)
-		) {
+		const ignoredDomains = this.settings.ignored.split("\n").map(value => value.trim()).filter(value => value.length > 0);
+		if (ignoredDomains.some(value => this.matchesIgnored(url.hostname, value))) {
 			throw new Error("Ignored domain");
 		}
 
@@ -114,6 +99,7 @@ export default class FaviconPlugin extends Plugin {
 		return "";
 	}
 
+
 	override async onload() {
 		console.debug("enabling plugin: link favicons");
 		await this.loadSettings();
@@ -125,22 +111,17 @@ export default class FaviconPlugin extends Plugin {
 		}
 
 		//respond to app events to fix #37
-		this.registerEvent(
-			this.app.workspace.on("css-change", () => {
-				this.app.workspace.updateOptions();
-				//icons that are already rendered were compared against the background of the previous theme (#50)
-				this.app.workspace.iterateAllLeaves((leaf) =>
-					this.iconAdder.updateReadabilityAttributes(
-						leaf.view.containerEl,
-					),
-				);
-			}),
-		);
+		this.registerEvent(this.app.workspace.on('css-change', () => {
+			this.app.workspace.updateOptions();
+			//icons that are already rendered were compared against the background of the previous theme (#50)
+			this.app.workspace.iterateAllLeaves(leaf => this.iconAdder.updateReadabilityAttributes(leaf.view.containerEl));
+		}));
 
 		this.addSettingTab(new FaviconSettings(this.app, this));
 
 		this.registerEditorExtension(Prec.lowest(asyncDecoBuilderExt(this)));
 		this.registerEditorExtension(Prec.lowest(textRemovingDecoration(this)));
+
 
 		const processor = new PostProcessor(this);
 		this.registerMarkdownPostProcessor(processor.processor);
@@ -157,11 +138,7 @@ export default class FaviconPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<FaviconPluginSettings>,
-		);
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<FaviconPluginSettings>);
 		//ignored domains are a string with one domain per line, but accept a stored list too
 		const ignored: unknown = this.settings.ignored;
 		if (Array.isArray(ignored)) {
