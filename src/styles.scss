@@ -36,3 +36,16 @@
 		display: inline;
 	}
 }
+
+/* properties pills: align favicons and add spacing before the label */
+.metadata-property .multi-select-pill-content:has(.link-favicon) {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+
+	.link-favicon {
+		margin: 0;
+		flex-shrink: 0;
+		vertical-align: middle;
+	}
+}
